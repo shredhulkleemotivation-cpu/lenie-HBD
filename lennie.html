@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🎂 Digital Birthday Gift with QR Code | 2-luv style</title>
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fff0e0 0%, #ffdbc5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Quicksand', 'Poppins', system-ui, -apple-system, 'Playfair Display', serif;
+            padding: 20px;
+        }
+
+        /* main card container */
+        .birthday-container {
+            max-width: 650px;
+            width: 100%;
+            margin: 20px auto;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .gift-card {
+            background: #fffef9;
+            border-radius: 48px;
+            box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.4), 0 8px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            overflow: hidden;
+        }
+
+        .gift-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 40px 60px -22px rgba(0, 0, 0, 0.45);
+        }
+
+        /* SEALED STATE (front cover) */
+        .sealed-state {
+            padding: 2.5rem 1.8rem;
+            text-align: center;
+            background: #fffef7;
+            transition: all 0.2s;
+        }
+
+        .birthday-badge {
+            background: #fdebd0;
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 60px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            color: #c25d2e;
+            margin-bottom: 1.5rem;
+            border: 1px solid #ffcfaa;
+        }
+
+        .recipient-area h3 {
+            font-size: 1rem;
+            color: #a56338;
+            font-weight: 500;
+            letter-spacing: 2px;
+        }
+
+        .recipient-name {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #cf6f3a;
+            margin: 0.3rem 0;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.05);
+            word-break: break-word;
+        }
+
+        .sender-name {
+            font-size: 1rem;
+            color: #b87a4c;
+            margin: 0.6rem 0 1rem;
+            font-style: italic;
+        }
+
+        .cake-icon {
+            font-size: 3.5rem;
+            margin: 0.8rem 0;
+            filter: drop-shadow(2px 4px 8px rgba(0,0,0,0.1));
+        }
+
+        .tap-to-open {
+            background: #ffe1c4;
+            border-radius: 80px;
+            padding: 10px 22px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            color: #b34e1a;
+            margin-top: 1.2rem;
+            font-size: 0.9rem;
+            backdrop-filter: blur(4px);
+            border: none;
+        }
+
+        /* OPENED STATE (full letter + QR) */
+        .opened-state {
+            display: none;
+            padding: 2rem 1.8rem;
+            background: #fffcf5;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .opened-state h1 {
+            font-size: 1.9rem;
+            color: #db7a42;
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .birthday-message {
+            background: #fff6ed;
+            padding: 1.3rem;
+            border-radius: 32px;
+            font-size: 1.05rem;
+            line-height: 1.5;
+            color: #2b241e;
+            border-left: 8px solid #f3b27a;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+
+        .qr-section {
+            background: #ffffff;
+            border-radius: 28px;
+            padding: 1rem;
+            text-align: center;
+            border: 2px dashed #ffcca8;
+            margin: 0.2rem 0;
+        }
+
+        .qr-section p {
+            font-size: 0.85rem;
+            color: #a1582c;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            margin: 8px 0;
+        }
+        
+        canvas, #qrcode img {
+            border-radius: 20px;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+            background: white;
+            padding: 6px;
+        }
+
+        .qr-note {
+            font-size: 0.7rem;
+            color: #bc7a4a;
+            margin-top: 8px;
+        }
+
+        .close-card-btn {
+            background: transparent;
+            border: 1.5px solid #e2a172;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 600;
+            color: #bd6a38;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 0.5rem;
+            align-self: center;
+            font-size: 0.85rem;
+        }
+
+        .close-card-btn:hover {
+            background: #fae1cd;
+            border-color: #b7561e;
+            color: #914a1e;
+        }
+
+        /* floating heart animation */
+        .floating-confetti {
+            position: fixed;
+            pointer-events: none;
+            font-size: 1.4rem;
+            animation: popUp 0.8s ease-out forwards;
+            z-index: 2000;
+        }
+
+        @keyframes popUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0.6) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-70px) scale(1.2) rotate(20deg);
+            }
+        }
+
+        @keyframes fadeSlideUp {
+            0% { opacity: 0; transform: translateY(30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 500px) {
+            .sealed-state { padding: 1.8rem; }
+            .recipient-name { font-size: 2rem; }
+            .opened-state { padding: 1.5rem; }
+            .birthday-message { font-size: 0.95rem; }
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 12px;
+            color: #b28059;
+        }
+    </style>
+</head>
+<body>
+
+<div class="birthday-container" id="birthdayCardContainer">
+    <div class="gift-card">
+        <!-- CLOSED / SEALED FRONT -->
+        <div id="sealedFront" class="sealed-state">
+            <div class="birthday-badge">🎈 HAPPY BIRTHDAY 🎈</div>
+            <div class="recipient-area">
+                <h3>TO</h3>
+                <div class="recipient-name" id="toNameDisplay">LENNIE</div>
+                <div class="sender-name">💝 With love from <strong id="fromNameDisplay">JEMAL</strong> 💝</div>
+            </div>
+            <div class="cake-icon">🎂🎁✨</div>
+            <div class="tap-to-open">
+                👆 TAP TO OPEN YOUR GIFT 👆
+            </div>
+        </div>
+
+        <!-- OPENED STATE: MESSAGE + QR CODE -->
+        <div id="openedContent" class="opened-state">
+            <h1>🎉 Happy Birthday! 🎉</h1>
+            <div class="birthday-message" id="dynamicMessage">
+                <!-- Updated message will be injected here -->
+            </div>
+
+            <!-- QR CODE BLOCK -->
+            <div class="qr-section">
+                <p>📱 SCAN THIS QR CODE FOR BETTER INFO 📱</p>
+                <div id="qrcode"></div>
+                <div class="qr-note">(Point your phone camera at the QR code)</div>
+            </div>
+            
+            <button class="close-card-btn" id="closeBtn">🔒 Close & reseal letter</button>
+            <footer>✨ Digital birthday gift — made with heart ✨</footer>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ----- CUSTOMIZABLE VARIABLES (edit here to change everything) -----
+    const RECIPIENT = "LENNIE";       // change to any name
+    const SENDER = "JEMAL";           // change to your name
+    
+    // NEW BIRTHDAY MESSAGE (fully customized with your exact wording)
+    const BIRTHDAY_MESSAGE_HTML = `Dear ${RECIPIENT},<br><br>
+        ANCHE ENDE KELD 30 MOLASH ESGOO And yet another year of awesomeness on your part, happy birthday! 🎉 Really, now that the big day is here, you should definitely indulge in excessive amounts of delicious cake, snap some photos, and be celebrated like a queen, because all aspects of who you are need to be appreciated today. Hopefully, your wish list gets fulfilled and even exceeded this coming year. Have the best time, darling. 💃👑🍰✨.<br><br>
+        <strong>Love, ${SENDER}</strong> 💙💙💙`;
+
+    // 👇👇👇 CHANGE THIS URL TO ANYTHING you want your QR to point to!
+    const QR_CODE_URL = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";   // replace with your own link (e.g., a private video, a Spotify playlist, a photo gallery)
+    // ------------------------------------------------------------------
+
+    // DOM elements
+    const sealedDiv = document.getElementById('sealedFront');
+    const openedDiv = document.getElementById('openedContent');
+    const container = document.getElementById('birthdayCardContainer');
+    const closeButton = document.getElementById('closeBtn');
+    
+    // Insert dynamic names into sealed front
+    const toNameSpan = document.getElementById('toNameDisplay');
+    const fromNameSpan = document.getElementById('fromNameDisplay');
+    if(toNameSpan) toNameSpan.innerText = RECIPIENT;
+    if(fromNameSpan) fromNameSpan.innerHTML = SENDER;
+    
+    // Update birthday message content using custom message
+    const messageDiv = document.getElementById('dynamicMessage');
+    if(messageDiv) {
+        messageDiv.innerHTML = BIRTHDAY_MESSAGE_HTML;
+    }
+
+    // Generate QR code inside opened state
+    let qrcodeInstance = null;
+    function generateQR() {
+        const qrContainer = document.getElementById('qrcode');
+        if (!qrContainer) return;
+        // clear previous
+        qrContainer.innerHTML = "";
+        // Create new QR code
+        new QRCode(qrContainer, {
+            text: QR_CODE_URL,
+            width: 140,
+            height: 140,
+            colorDark: "#b34e2e",
+            colorLight: "#fff6e8",
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    }
+
+    // helper: floating confetti / hearts
+    function burstConfetti(event) {
+        const x = event.clientX || window.innerWidth / 2;
+        const y = event.clientY || window.innerHeight / 2;
+        const emojis = ['🎉', '🎂', '💖', '🎈', '✨', '🌟', '🎁', '💌', '🌸', '👑', '🍰', '💃'];
+        for(let i=0; i<8; i++) {
+            const el = document.createElement('div');
+            el.className = 'floating-confetti';
+            el.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+            const offsetX = (Math.random() - 0.5) * 50;
+            const offsetY = (Math.random() - 0.5) * 30;
+            el.style.left = (x + offsetX) + 'px';
+            el.style.top = (y + offsetY) + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+    }
+
+    // open letter
+    function openBirthdayGift(event) {
+        if (openedDiv.style.display === 'flex') return;
+        // burst joy effect
+        if(event) burstConfetti(event);
+        else burstConfetti({clientX: window.innerWidth/2, clientY: window.innerHeight/2});
+        
+        sealedDiv.style.transition = 'opacity 0.2s';
+        sealedDiv.style.opacity = '0';
+        setTimeout(() => {
+            sealedDiv.style.display = 'none';
+            openedDiv.style.display = 'flex';
+            openedDiv.style.animation = 'fadeSlideUp 0.45s ease';
+            // generate QR code every time it's opened (ensures visibility)
+            generateQR();
+        }, 160);
+    }
+
+    // close letter -> back to sealed
+    function closeGift() {
+        openedDiv.style.display = 'none';
+        sealedDiv.style.display = 'block';
+        setTimeout(() => {
+            sealedDiv.style.opacity = '1';
+        }, 10);
+        burstConfetti({clientX: window.innerWidth/2, clientY: window.innerHeight/2});
+    }
+
+    // set initial states
+    sealedDiv.style.display = 'block';
+    sealedDiv.style.opacity = '1';
+    openedDiv.style.display = 'none';
+
+    // Event: tapping the whole container opens only if sealed
+    container.addEventListener('click', (e) => {
+        // if opened is visible, do NOT reopen, only close button handles closing
+        if (openedDiv.style.display !== 'flex') {
+            openBirthdayGift(e);
+        }
+    });
+
+    // close button handler
+    if(closeButton) {
+        closeButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeGift();
+        });
+    }
+
+    // pre-generate QR on page load (optional, but good)
+    window.addEventListener('load', () => {
+        // just prepare qr container placeholder
+        if(openedDiv.style.display !== 'flex') {
+            const tempDiv = document.createElement('div');
+            tempDiv.style.display = 'none';
+            document.body.appendChild(tempDiv);
+            new QRCode(tempDiv, { text: QR_CODE_URL, width: 1, height: 1 });
+            setTimeout(() => tempDiv.remove(), 100);
+        }
+    });
+
+    console.log('🎂 Birthday gift ready — tap to open & surprise QR code');
+</script>
+</body>
+</html>
